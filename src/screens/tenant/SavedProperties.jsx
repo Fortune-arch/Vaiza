@@ -25,12 +25,12 @@ const SavedProperties = () => {
         <div className="mt-10 bg-white rounded-3xl ring-1 ring-border/60 p-10 text-center">
           <div className="w-16 h-16 mx-auto rounded-full bg-background flex items-center justify-center">
             <svg className="w-8 h-8 text-muted/70" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
             </svg>
           </div>
           <h2 className="mt-4 font-display font-bold text-xl text-ink">No saved properties yet</h2>
           <p className="mt-2 text-sm text-muted">
-            Tap the heart on any property to save it here for later.
+            Tap the bookmark on any property to save it here for later.
           </p>
           <Link to="/" className="mt-6 inline-block btn-primary text-sm">
             Explore Properties
