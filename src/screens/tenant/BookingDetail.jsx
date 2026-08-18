@@ -91,7 +91,7 @@ const BookingDetail = () => {
             <h1 className="font-display font-bold text-lg sm:text-xl text-ink truncate">{listing.title}</h1>
             <p className="text-muted text-sm truncate">{listing.location}</p>
             <div className="mt-1.5 flex items-center gap-2">
-              <span className="font-semibold text-primary text-sm">{formatPrice(listing.price)}/mo</span>
+              <span className="font-semibold text-primary text-sm">{listing.rentLabel} · <span className="text-muted/70 font-normal">≈{formatPrice(listing.price)}/mo</span></span>
               <BookingStatusChip status={booking.status} />
             </div>
           </div>

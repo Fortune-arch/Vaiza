@@ -10,10 +10,10 @@ export const propertyTypes = ["All", "Single room", "Studio", "1-2 bed", "3+ bed
 
 export const priceRanges = [
   { label: "Any price", min: 0, max: Infinity },
-  { label: "Below ₦100k", min: 0, max: 100000 },
-  { label: "₦100k – ₦250k", min: 100000, max: 250000 },
-  { label: "₦250k – ₦500k", min: 250000, max: 500000 },
-  { label: "Above ₦500k", min: 500000, max: Infinity },
+  { label: "Below ₦1.2M", min: 0, max: 1200000 },
+  { label: "₦1.2M – ₦3M", min: 1200000, max: 3000000 },
+  { label: "₦3M – ₦6M", min: 3000000, max: 6000000 },
+  { label: "Above ₦6M", min: 6000000, max: Infinity },
 ];
 
 export const INSPECTION_FEE = MAX_INSPECTION_FEE;

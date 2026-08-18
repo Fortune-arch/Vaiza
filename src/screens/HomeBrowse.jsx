@@ -47,7 +47,7 @@ const HomeBrowse = () => {
         l.location.toLowerCase().includes(q) ||
         l.city.toLowerCase().includes(q);
       const matchesType = type === "All" || l.propertyType === type;
-      const matchesPrice = l.price >= rangeCfg.min && l.price <= rangeCfg.max;
+      const matchesPrice = l.price * 12 >= rangeCfg.min && l.price * 12 <= rangeCfg.max;
       return matchesQuery && matchesType && matchesPrice;
     });
 

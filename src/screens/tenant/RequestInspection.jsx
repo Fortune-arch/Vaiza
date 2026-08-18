@@ -165,7 +165,7 @@ const RequestInspection = () => {
             <h1 className="font-display font-bold text-lg sm:text-xl text-ink truncate">{listing.title}</h1>
             <p className="text-muted text-sm truncate">{listing.location}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
-              <span className="font-semibold text-primary">{formatPrice(listing.price)}<span className="text-muted/70 font-normal">/mo</span></span>
+              <span className="font-semibold text-primary">{listing.rentLabel} <span className="text-muted/70 font-normal">≈{formatPrice(listing.price)}/mo</span></span>
               <span className="text-muted/70">·</span>
               <span className="text-muted">Fee {formatPrice(listing.inspectionFee)}</span>
             </div>

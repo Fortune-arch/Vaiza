@@ -75,7 +75,7 @@ const RequestCard = ({ req }) => {
               {listing?.title} · {formatShortDate(req.requestedDate)} at {req.requestedTime}
             </p>
             <p className="text-xs text-muted/70 truncate mt-0.5">
-              {listing ? `${formatPrice(listing.price)}/mo · Fee ${formatPrice(listing.inspectionFee)}` : ""}
+              {listing ? `${listing.rentLabel} · ≈${formatPrice(listing.price)}/mo · Fee ${formatPrice(listing.inspectionFee)}` : ""}
             </p>
           </div>
         </div>

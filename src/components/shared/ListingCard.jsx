@@ -12,6 +12,7 @@ const ListingCard = ({ listing }) => {
     baths,
     size,
     price,
+    rentLabel,
     location,
     city,
     agentName,
@@ -79,7 +80,10 @@ const ListingCard = ({ listing }) => {
               <span className="truncate">{location}</span>
             </p>
           </div>
-          <p className="font-display font-bold text-primary shrink-0">{formatPrice(price)}</p>
+          <div className="text-right shrink-0">
+            <p className="font-display font-bold text-primary leading-tight">{rentLabel}</p>
+            <p className="text-[11px] text-muted mt-0.5">{formatPrice(price)}/mo</p>
+          </div>
         </div>
 
         <div className="flex items-center gap-4 mt-3 text-muted text-xs">

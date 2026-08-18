@@ -76,7 +76,7 @@ const AddProperty = () => {
     address: "",
     beds: 2,
     baths: 2,
-    monthlyRent: "",
+    annualRent: "",
     description: "",
     status: "listed",
     amenities: [],
@@ -109,7 +109,7 @@ const AddProperty = () => {
     if (!form.title.trim()) errs.title = "Property name is required";
     if (!form.location.trim()) errs.location = "Location is required";
     if (!form.address.trim()) errs.address = "Address is required";
-    if (!form.monthlyRent || Number(form.monthlyRent) <= 0) errs.monthlyRent = "Enter a valid monthly rent";
+    if (!form.annualRent || Number(form.annualRent) <= 0) errs.annualRent = "Enter a valid annual rent";
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -117,7 +117,8 @@ const AddProperty = () => {
     }
 
     setSaving(true);
-    const monthly = Number(form.monthlyRent);
+    const annual = Number(form.annualRent);
+    const monthly = Math.round(annual / 12);
     const fallback = FALLBACK_IMAGES[form.type] || FALLBACK_IMAGES["2 Bedroom"];
     const property = {
       id: `lp-${Date.now()}`,
@@ -126,7 +127,7 @@ const AddProperty = () => {
       location: form.location.trim(),
       address: form.address.trim(),
       status: form.status,
-      rent: `₦${formatPrice(monthly * 12)}/year`,
+      rent: `₦${formatPrice(annual)}/year`,
       monthlyRent: monthly,
       beds: form.beds,
       baths: form.baths,
@@ -281,21 +282,21 @@ const AddProperty = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-ink mb-1.5 block">Rent price (₦/month) *</label>
+            <label className="text-xs font-semibold text-ink mb-1.5 block">Rent price (₦/year) *</label>
             <input
               type="number"
               min="0"
-              value={form.monthlyRent}
-              onChange={set("monthlyRent")}
-              placeholder="e.g. 150000"
-              className={inputCls("monthlyRent")}
+              value={form.annualRent}
+              onChange={set("annualRent")}
+              placeholder="e.g. 1500000"
+              className={inputCls("annualRent")}
             />
-            {form.monthlyRent && Number(form.monthlyRent) > 0 && (
+            {form.annualRent && Number(form.annualRent) > 0 && (
               <p className="text-xs text-muted mt-1.5">
-                Shows as {formatPrice(Number(form.monthlyRent) * 12)}/year on the listing.
+                ≈ {formatPrice(Math.round(Number(form.annualRent) / 12))}/month
               </p>
             )}
-            {errors.monthlyRent && <p className="text-xs text-error mt-1.5">{errors.monthlyRent}</p>}
+            {errors.annualRent && <p className="text-xs text-error mt-1.5">{errors.annualRent}</p>}
           </div>
         </section>
 

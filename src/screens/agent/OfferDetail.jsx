@@ -126,10 +126,10 @@ const OfferDetail = () => {
             <p className="mt-1 text-muted text-sm">Listed by {offer.landlordName}</p>
 
             <div className="mt-4 flex items-baseline gap-2">
-              <p className="font-display font-bold text-2xl text-primary">{formatFee(offer.rentPrice)}</p>
-              <span className="text-muted/70 text-sm">/ month</span>
+              <p className="font-display font-bold text-2xl text-primary">{offer.rentLabel}</p>
+              <span className="text-muted/70 text-sm">≈ {formatFee(offer.rentPrice)}/month</span>
             </div>
-            <p className="text-muted/70 text-sm">{offer.rentLabel} · {offer.size.toLocaleString()} sqft</p>
+            <p className="text-muted/70 text-sm">{offer.size.toLocaleString()} sqft</p>
 
             <div className="mt-4 grid grid-cols-3 gap-3">
               {[

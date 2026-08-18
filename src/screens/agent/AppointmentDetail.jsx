@@ -70,7 +70,7 @@ const AppointmentDetail = () => {
             <h1 className="font-display font-bold text-lg sm:text-xl text-ink truncate">{listing.title}</h1>
             <p className="text-muted text-sm truncate">{listing.location}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-primary text-sm">{formatPrice(listing.price)}/mo</span>
+              <span className="font-semibold text-primary text-sm">{listing.rentLabel} · <span className="text-muted/70 font-normal">≈{formatPrice(listing.price)}/mo</span></span>
               <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-background text-muted ring-1 ring-border">
                 {formatShortDate(appt.date)} · {appt.time}
               </span>

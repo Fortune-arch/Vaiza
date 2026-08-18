@@ -227,10 +227,10 @@ const ListingDetail = () => {
               </div>
 
               <div className="mt-5 flex items-baseline gap-2">
-                <p className="font-display font-bold text-2xl text-primary">{formatPrice(listing.price)}</p>
-                <span className="text-muted/70 text-sm">/ month</span>
+                <p className="font-display font-bold text-2xl text-primary">{listing.rentLabel}</p>
+                <span className="text-muted/70 text-sm">≈ {formatPrice(listing.price)}/month</span>
               </div>
-              <p className="text-muted/70 text-sm">{listing.rentLabel} · {listing.size.toLocaleString()} sqft</p>
+              <p className="text-muted/70 text-sm">{listing.size.toLocaleString()} sqft</p>
 
               <div className="mt-4 flex items-center gap-2 bg-accent/10 ring-1 ring-accent/30 rounded-xl px-4 py-3">
                 <svg className="w-5 h-5 text-warning shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -305,7 +305,7 @@ const ListingDetail = () => {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-border px-5 py-3">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-display font-bold text-ink text-sm truncate">{formatPrice(listing.price)}<span className="text-muted/70 font-normal">/mo</span></p>
+            <p className="font-display font-bold text-ink text-sm truncate">{listing.rentLabel}<span className="text-muted/70 font-normal"> · ≈{formatPrice(listing.price)}/mo</span></p>
             <p className="text-[11px] text-muted truncate">Inspection fee {formatPrice(listing.inspectionFee)}</p>
           </div>
           <button onClick={startRequest} className="btn-primary py-3 px-6 text-sm shrink-0">

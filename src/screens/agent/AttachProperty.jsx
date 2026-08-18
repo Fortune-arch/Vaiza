@@ -143,7 +143,8 @@ const AttachProperty = () => {
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-bold text-ink text-sm">{formatFee(offer.rentPrice)}/mo</p>
+                  <p className="font-bold text-ink text-sm">{offer.rentLabel}</p>
+                  <p className="text-xs text-muted">≈ {formatFee(offer.rentPrice)}/mo</p>
                   <p className="text-xs text-muted">Fee cap {formatFee(feeCeiling(offer.propertyType))}</p>
                 </div>
               </div>
