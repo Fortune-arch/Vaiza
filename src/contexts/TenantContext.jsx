@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { api } from "../api";
 
 const TenantContext = createContext();
 
@@ -28,27 +29,43 @@ export const TenantProvider = ({ children }) => {
     }
   }, [data]);
 
+  useEffect(() => {
+    api("/tenant")
+      .then((server) => setData({ saved: server.saved, bookings: server.bookings }))
+      .catch(() => {
+        /* keep local cache if server unreachable */
+      });
+  }, []);
+
   const savedIds = data.saved;
   const isSaved = (id) => savedIds.includes(id);
-  const toggleSave = (id) =>
+  const toggleSave = (id) => {
+    const saving = !savedIds.includes(id);
     setData((d) => ({
       ...d,
-      saved: d.saved.includes(id)
-        ? d.saved.filter((x) => x !== id)
-        : [...d.saved, id],
+      saved: saving ? [...d.saved, id] : d.saved.filter((x) => x !== id),
     }));
-  const removeSaved = (id) =>
+    const method = saving ? "POST" : "DELETE";
+    api(`/tenant/saved/${id}`, { method }).catch(() => {});
+  };
+  const removeSaved = (id) => {
     setData((d) => ({ ...d, saved: d.saved.filter((x) => x !== id) }));
+    api(`/tenant/saved/${id}`, { method: "DELETE" }).catch(() => {});
+  };
 
   const bookings = data.bookings;
   const getBooking = (id) => bookings.find((b) => b.id === id);
-  const createBooking = (booking) =>
+  const createBooking = (booking) => {
     setData((d) => ({ ...d, bookings: [booking, ...d.bookings] }));
-  const updateBooking = (id, patch) =>
+    api("/tenant/bookings", { method: "POST", body: { booking } }).catch(() => {});
+  };
+  const updateBooking = (id, patch) => {
     setData((d) => ({
       ...d,
       bookings: d.bookings.map((b) => (b.id === id ? { ...b, ...patch } : b)),
     }));
+    api(`/tenant/bookings/${id}`, { method: "PATCH", body: patch }).catch(() => {});
+  };
   const setBookingStatus = (id, status) => updateBooking(id, { status });
 
   return (

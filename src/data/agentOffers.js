@@ -1,3 +1,5 @@
+import { api } from "../api.js";
+
 export const AGENT_OFFERS = [
   {
     id: "of-1",
@@ -48,3 +50,16 @@ export const AGENT_OFFERS = [
 ];
 
 export const getAgentOffer = (id) => AGENT_OFFERS.find((o) => o.id === id);
+
+export const loadOffers = async () => {
+  try {
+    const data = await api("/offers");
+    if (Array.isArray(data)) {
+      AGENT_OFFERS.length = 0;
+      AGENT_OFFERS.push(...data);
+    }
+  } catch {
+    /* keep bundled fallback if server is unreachable */
+  }
+  return AGENT_OFFERS;
+};

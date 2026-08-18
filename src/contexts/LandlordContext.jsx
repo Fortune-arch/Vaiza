@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { api } from "../api";
 
 const LandlordContext = createContext();
 
@@ -193,8 +194,17 @@ export const LandlordProvider = ({ children }) => {
     }
   }, [data]);
 
+  useEffect(() => {
+    api("/landlord")
+      .then((server) => setData(server))
+      .catch(() => {
+        /* keep local cache if server unreachable */
+      });
+  }, []);
+
   const updateProfile = (patch) => {
     setData((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
+    api("/landlord/profile", { method: "PATCH", body: patch }).catch(() => {});
   };
 
   const addProperty = (property) => {
@@ -206,6 +216,7 @@ export const LandlordProvider = ({ children }) => {
         ...prev.activities,
       ],
     }));
+    api("/landlord/properties", { method: "POST", body: property }).catch(() => {});
   };
 
   const updateProperty = (id, patch) => {
@@ -213,6 +224,7 @@ export const LandlordProvider = ({ children }) => {
       ...prev,
       properties: prev.properties.map((p) => (p.id === id ? { ...p, ...patch } : p)),
     }));
+    api(`/landlord/properties/${id}`, { method: "PATCH", body: patch }).catch(() => {});
   };
 
   const removeProperty = (id) => {
@@ -224,34 +236,34 @@ export const LandlordProvider = ({ children }) => {
         ...prev.activities,
       ],
     }));
+    api(`/landlord/properties/${id}`, { method: "DELETE" }).catch(() => {});
   };
 
   const inviteAgent = (name, phone, email) => {
-    setData((prev) => {
-      const inviteCode = `VZ-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-      return {
-        ...prev,
-        agents: [
-          {
-            id: `ag-${Date.now()}`,
-            name,
-            phone,
-            email,
-            photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
-            verified: false,
-            properties: 0,
-            rating: 0,
-            inviteCode,
-            invitedAt: "Just now",
-          },
-          ...prev.agents,
-        ],
-        activities: [
-          { id: `act-${Date.now()}`, text: `${name} invited as an agent`, time: "Just now" },
-          ...prev.activities,
-        ],
-      };
-    });
+    const inviteCode = `VZ-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    setData((prev) => ({
+      ...prev,
+      agents: [
+        {
+          id: `ag-${Date.now()}`,
+          name,
+          phone,
+          email,
+          photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
+          verified: false,
+          properties: 0,
+          rating: 0,
+          inviteCode,
+          invitedAt: "Just now",
+        },
+        ...prev.agents,
+      ],
+      activities: [
+        { id: `act-${Date.now()}`, text: `${name} invited as an agent`, time: "Just now" },
+        ...prev.activities,
+      ],
+    }));
+    api("/landlord/agents/invite", { method: "POST", body: { name, phone, email } }).catch(() => {});
   };
 
   return (

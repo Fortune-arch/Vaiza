@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ListingCard from "../components/shared/ListingCard";
 import {
   listings,
   cities,
   propertyTypes,
   priceRanges,
+  loadListings,
 } from "../data/listings";
 
 const HERO_IMAGE =
@@ -24,16 +25,21 @@ const SORTS = [
 ];
 
 const HomeBrowse = () => {
+  const [items, setItems] = useState(listings);
   const [query, setQuery] = useState("");
   const [heroQuery, setHeroQuery] = useState("");
   const [type, setType] = useState("All");
   const [range, setRange] = useState("Any price");
   const [sort, setSort] = useState("newest");
 
+  useEffect(() => {
+    loadListings().then(() => setItems([...listings]));
+  }, []);
+
   const filtered = useMemo(() => {
     const rangeCfg = priceRanges.find((r) => r.label === range) || priceRanges[0];
 
-    let result = listings.filter((l) => {
+    let result = items.filter((l) => {
       const q = heroQuery.trim().toLowerCase();
       const matchesQuery =
         !q ||
@@ -59,7 +65,7 @@ const HomeBrowse = () => {
         result = [...result];
     }
     return result;
-  }, [heroQuery, type, range, sort]);
+  }, [items, heroQuery, type, range, sort]);
 
   const handleSearch = (e) => {
     e.preventDefault();

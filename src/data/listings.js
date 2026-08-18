@@ -1,4 +1,5 @@
 import { feeCeiling, MAX_INSPECTION_FEE } from "../utils/fees.js";
+import { api } from "../api.js";
 
 const fmt = (n) =>
   "₦" + Number(n).toLocaleString("en-NG");
@@ -34,11 +35,8 @@ export const listings = [
     city: "Aba",
     area: "GRA",
     address: "GRA, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to Ariaria International Market",
-      "Close to major transport routes",
-      "Close to schools and commercial areas",
-    ],
+    lat: 5.1011,
+    lng: 7.352,
     agentName: "Daniel Okoro",
     agentPhoto:
       "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80",
@@ -74,11 +72,8 @@ export const listings = [
     city: "Aba",
     area: "Zion Avenue",
     address: "Zion Avenue, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to Zion Primary School",
-      "Close to major transport routes",
-      "Close to local markets",
-    ],
+    lat: 5.0903,
+    lng: 7.3425,
     agentName: "Ada Nnamdi",
     agentPhoto:
       "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
@@ -112,11 +107,8 @@ export const listings = [
     city: "Aba",
     area: "Internal Road",
     address: "Internal Road, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to the new shopping mall",
-      "Close to banks and restaurants",
-      "Close to major transport routes",
-    ],
+    lat: 5.1167,
+    lng: 7.3717,
     agentName: "Emeka Sunday",
     agentPhoto:
       "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80",
@@ -153,11 +145,8 @@ export const listings = [
     city: "Aba",
     area: "Ogbor Hill",
     address: "Ogbor Hill, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to Abia State University campus",
-      "Close to commercial areas",
-      "Close to major transport routes",
-    ],
+    lat: 5.1129,
+    lng: 7.3714,
     agentName: "Kelechi Ajaero",
     agentPhoto:
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
@@ -191,11 +180,8 @@ export const listings = [
     city: "Umuahia",
     area: "World Bank Housing",
     address: "World Bank Housing Estate, Umuahia, Abia State, Nigeria",
-    nearby: [
-      "Close to the city center",
-      "Close to schools and hospitals",
-      "Close to major transport routes",
-    ],
+    lat: 5.5285,
+    lng: 7.5057,
     agentName: "Ngozi Bello",
     agentPhoto:
       "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80",
@@ -230,11 +216,8 @@ export const listings = [
     city: "Aba",
     area: "Umuahia Road",
     address: "Umuahia Road, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to banks and restaurants",
-      "Close to schools and commercial areas",
-      "Close to major transport routes",
-    ],
+    lat: 5.1225,
+    lng: 7.384,
     agentName: "Ify Emeka",
     agentPhoto:
       "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
@@ -268,11 +251,8 @@ export const listings = [
     city: "Enugu",
     area: "Independence Layout",
     address: "Independence Layout, Enugu, Enugu State, Nigeria",
-    nearby: [
-      "Close to the university",
-      "Close to commercial areas",
-      "Close to major transport routes",
-    ],
+    lat: 6.4475,
+    lng: 7.4905,
     agentName: "Tony Madu",
     agentPhoto:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
@@ -307,11 +287,8 @@ export const listings = [
     city: "Port Harcourt",
     area: "GRA",
     address: "GRA, Port Harcourt, Rivers State, Nigeria",
-    nearby: [
-      "Close to shops and restaurants",
-      "Close to hospitals",
-      "Close to major transport routes",
-    ],
+    lat: 4.8275,
+    lng: 7.011,
     agentName: "Blessing Kalu",
     agentPhoto:
       "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
@@ -345,11 +322,8 @@ export const listings = [
     city: "Lagos",
     area: "Lekki Phase 1",
     address: "Lekki Phase 1, Lagos, Lagos State, Nigeria",
-    nearby: [
-      "Close to the beach",
-      "Close to shopping centers",
-      "Close to major transport routes",
-    ],
+    lat: 6.4478,
+    lng: 3.4723,
     agentName: "Femi Ade",
     agentPhoto:
       "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80",
@@ -384,11 +358,8 @@ export const listings = [
     city: "Aba",
     area: "Ariaria",
     address: "Ariaria International Market, Aba, Abia State, Nigeria",
-    nearby: [
-      "Inside Ariaria International Market",
-      "Close to major transport routes",
-      "Close to commercial areas",
-    ],
+    lat: 5.0933,
+    lng: 7.3756,
     agentName: "Uche Obi",
     agentPhoto:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
@@ -421,11 +392,8 @@ export const listings = [
     city: "Aba",
     area: "Ohanku Road",
     address: "Ohanku Road, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to the city center",
-      "Close to schools",
-      "Close to commercial areas",
-    ],
+    lat: 5.1267,
+    lng: 7.3625,
     agentName: "Amara Duru",
     agentPhoto:
       "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80",
@@ -459,11 +427,8 @@ export const listings = [
     city: "Aba",
     area: "Ama Hausa",
     address: "Ama Hausa, Aba, Abia State, Nigeria",
-    nearby: [
-      "Close to the expressway",
-      "Close to schools and markets",
-      "Close to commercial areas",
-    ],
+    lat: 5.1065,
+    lng: 7.3653,
     agentName: "David Ike",
     agentPhoto:
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
@@ -488,3 +453,16 @@ export const listings = [
 export const formatPrice = fmt;
 export const formatYearly = (n) => fmt(Number(n) * 12) + "/year";
 export const getListing = (id) => listings.find((l) => l.id === id);
+
+export const loadListings = async () => {
+  try {
+    const data = await api("/listings");
+    if (Array.isArray(data)) {
+      listings.length = 0;
+      listings.push(...data);
+    }
+  } catch {
+    /* keep bundled fallback if server is unreachable */
+  }
+  return listings;
+};

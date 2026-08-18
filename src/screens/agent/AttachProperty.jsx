@@ -1,17 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAgent } from "../../contexts/AgentContext";
 import { feeCeiling, formatFee } from "../../utils/fees";
-import { AGENT_OFFERS } from "../../data/agentOffers";
+import { AGENT_OFFERS, loadOffers } from "../../data/agentOffers";
 
 const AttachProperty = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { attachProperty } = useAgent();
   const [tab, setTab] = useState(location.state?.tab === "offers" ? "offers" : "code"); // code | offers
+  const [offers, setOffers] = useState(AGENT_OFFERS);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [attached, setAttached] = useState(false);
+
+  useEffect(() => {
+    loadOffers().then(setOffers);
+  }, []);
 
   const handleEnterCode = (e) => {
     e.preventDefault();
@@ -127,7 +132,7 @@ const AttachProperty = () => {
       {/* Path B */}
       {tab === "offers" && (
         <div className="mt-4 space-y-4">
-          {AGENT_OFFERS.map((offer) => (
+          {offers.map((offer) => (
             <div key={offer.id} className="bg-white rounded-2xl p-5 ring-1 ring-border/60">
               <div className="flex items-start justify-between gap-3">
                 <div>

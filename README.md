@@ -1,16 +1,62 @@
-# React + Vite
+# Vaiza
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Real-estate rental platform (React + Vite frontend, Node.js + Express API with JSON-file storage).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Frontend:** React 19, Vite 8, Tailwind CSS 4, React Router 7
+- **Backend:** Node.js, Express 4, JSON-file persistence (`server/data/db.json`)
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Two terminals:
 
-## Expanding the ESLint configuration
+```bash
+# Terminal 1 — API server (http://localhost:4000)
+npm run dev:server
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# Terminal 2 — Vite dev server (http://localhost:5173)
+npm run dev
+```
+
+The Vite dev server proxies `/api` requests to the API server.
+
+## API
+
+| Method | Endpoint                        | Description                         |
+| ------ | ------------------------------- | ----------------------------------- |
+| POST   | `/api/auth/login`               | Login or create a user, returns token |
+| GET    | `/api/auth/me`                  | Current user (Bearer token)         |
+| POST   | `/api/auth/verify-nin`          | Mark NIN verified                   |
+| POST   | `/api/auth/verify-landlord`     | Mark landlord verified              |
+| POST   | `/api/auth/logout`              | Invalidate session                  |
+| GET    | `/api/listings`                 | All property listings               |
+| GET    | `/api/listings/:id`             | Single listing                      |
+| GET    | `/api/tenant`                   | Saved ids + bookings for user       |
+| POST   | `/api/tenant/saved/:listingId`  | Save a property                     |
+| DELETE | `/api/tenant/saved/:listingId`  | Unsave a property                   |
+| POST   | `/api/tenant/bookings`          | Create a booking                    |
+| PATCH  | `/api/tenant/bookings/:id`      | Update a booking                    |
+| GET    | `/api/agent`                    | Agent dashboard data                |
+| POST   | `/api/agent/properties`         | Attach a property                   |
+| PATCH  | `/api/agent/properties/:id`     | Update an attached property         |
+| POST   | `/api/agent/appointments`       | Create an appointment               |
+| PATCH  | `/api/agent/appointments/:id`   | Update an appointment               |
+| POST   | `/api/agent/requests/:id/respond` | Accept/decline an inspection request |
+| POST   | `/api/agent/reviews/:id/flag`   | Toggle review flag                  |
+| POST   | `/api/agent/transactions`       | Add a transaction                   |
+| PUT    | `/api/agent/availability`       | Save agent availability             |
+| POST   | `/api/agent/appeals`            | File a no-show appeal               |
+| GET    | `/api/landlord`                 | Landlord dashboard data             |
+| PATCH  | `/api/landlord/profile`         | Update landlord profile             |
+| POST   | `/api/landlord/properties`      | Add a property                      |
+| PATCH  | `/api/landlord/properties/:id`  | Update a property                   |
+| DELETE | `/api/landlord/properties/:id`  | Remove a property                   |
+| POST   | `/api/landlord/agents/invite`   | Invite an agent                     |
+| GET    | `/api/offers`                   | Landlord offers to agents           |
+| GET    | `/api/offers/:id`               | Single offer                        |
+
+## Data
+
+- Server state lives in `server/data/db.json` (created automatically from seed data on first run).
+- The frontend keeps a localStorage cache as a fast path; the API is the source of truth and all mutations sync to it.

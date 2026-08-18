@@ -330,7 +330,7 @@ const AddProperty = () => {
             value={form.description}
             onChange={set("description")}
             rows={4}
-            placeholder="Describe the property — condition, features, nearby landmarks..."
+            placeholder="Describe the property — condition, features, neighborhood..."
             className={`mt-4 w-full rounded-xl bg-white ring-1 ring-border px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-primary/30 transition-shadow placeholder:text-muted/60 resize-none`}
           />
         </section>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import ListingCard from "../components/shared/ListingCard";
+import PropertyMap from "../components/shared/PropertyMap";
 import { getListing, listings, formatPrice } from "../data/listings";
 import { useAuth } from "../contexts/AuthContext";
 import { useTenant } from "../contexts/TenantContext";
@@ -165,7 +166,7 @@ const ListingDetail = () => {
               )}
             </div>
 
-            {/* Location & area (text only — no map) */}
+            {/* Location & map */}
             <div className="mt-6 bg-white rounded-3xl p-6 sm:p-8 ring-1 ring-border/60">
               <h2 className="font-display font-bold text-xl text-ink">Location</h2>
               <p className="mt-3 text-muted leading-relaxed">
@@ -173,19 +174,7 @@ const ListingDetail = () => {
               </p>
               <p className="mt-1 text-muted/70 text-sm">Area: {listing.area}</p>
 
-              {listing.nearby?.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="font-semibold text-ink text-sm">Nearby</h3>
-                  <ul className="mt-2 space-y-2">
-                    {listing.nearby.map((n) => (
-                      <li key={n} className="flex items-start gap-2.5 text-sm text-muted">
-                        <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                        {n}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <PropertyMap listing={listing} />
             </div>
 
             {/* Verification / trust */}

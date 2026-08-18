@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { api } from "../api";
 
 const AgentContext = createContext();
 
@@ -176,58 +177,85 @@ export const AgentProvider = ({ children }) => {
     }
   }, [data]);
 
+  useEffect(() => {
+    api("/agent")
+      .then((server) => setData(server))
+      .catch(() => {
+        /* keep local cache if server unreachable */
+      });
+  }, []);
+
   const properties = data.properties;
   const getProperty = (id) => properties.find((p) => p.id === id);
-  const attachProperty = (property) =>
+  const attachProperty = (property) => {
     setData((d) => ({ ...d, properties: [property, ...d.properties] }));
-  const updateProperty = (id, patch) =>
+    api("/agent/properties", { method: "POST", body: property }).catch(() => {});
+  };
+  const updateProperty = (id, patch) => {
     setData((d) => ({
       ...d,
       properties: d.properties.map((p) => (p.id === id ? { ...p, ...patch } : p)),
     }));
+    api(`/agent/properties/${id}`, { method: "PATCH", body: patch }).catch(() => {});
+  };
 
   const appointments = data.appointments;
   const getAppointment = (id) => appointments.find((a) => a.id === id);
-  const createAppointment = (appt) =>
+  const createAppointment = (appt) => {
     setData((d) => ({ ...d, appointments: [appt, ...d.appointments] }));
-  const updateAppointment = (id, patch) =>
+    api("/agent/appointments", { method: "POST", body: appt }).catch(() => {});
+  };
+  const updateAppointment = (id, patch) => {
     setData((d) => ({
       ...d,
       appointments: d.appointments.map((a) =>
         a.id === id ? { ...a, ...patch } : a
       ),
     }));
+    api(`/agent/appointments/${id}`, { method: "PATCH", body: patch }).catch(() => {});
+  };
   const setAppointmentStatus = (id, status) => updateAppointment(id, { status });
 
   const requests = data.requests;
   const getRequest = (id) => requests.find((r) => r.id === id);
-  const respondToRequest = (id, response) =>
+  const respondToRequest = (id, response) => {
     setData((d) => ({
       ...d,
       requests: d.requests.map((r) =>
         r.id === id ? { ...r, ...response, status: response.status } : r
       ),
     }));
+    api(`/agent/requests/${id}/respond`, { method: "POST", body: response }).catch(() => {});
+  };
 
   const reviews = data.reviews;
-  const flagReview = (id) =>
+  const flagReview = (id) => {
     setData((d) => ({
       ...d,
       reviews: d.reviews.map((r) =>
         r.id === id ? { ...r, flagged: !r.flagged } : r
       ),
     }));
+    api(`/agent/reviews/${id}/flag`, { method: "POST" }).catch(() => {});
+  };
 
   const transactions = data.transactions;
-  const addTransaction = (tx) =>
+  const addTransaction = (tx) => {
     setData((d) => ({ ...d, transactions: [tx, ...d.transactions] }));
+    api("/agent/transactions", { method: "POST", body: tx }).catch(() => {});
+  };
 
   const availability = data.availability;
-  const saveAvailability = (availability) => setData((d) => ({ ...d, availability }));
+  const saveAvailability = (availability) => {
+    setData((d) => ({ ...d, availability }));
+    api("/agent/availability", { method: "PUT", body: availability }).catch(() => {});
+  };
 
   const appeals = data.appeals;
-  const fileAppeal = (appeal) =>
+  const fileAppeal = (appeal) => {
     setData((d) => ({ ...d, appeals: [appeal, ...d.appeals] }));
+    api("/agent/appeals", { method: "POST", body: appeal }).catch(() => {});
+  };
 
   return (
     <AgentContext.Provider
