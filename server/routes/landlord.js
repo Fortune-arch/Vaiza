@@ -84,27 +84,47 @@ router.post("/self-agent", async (req, res, next) => {
   try {
     const db = await getDb();
     const { name = "", phone = "", email = "", propertyIds = [] } = req.body || {};
-    const self = {
-      id: "self-agent",
-      name,
-      phone,
-      email,
-      photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
-      verified: true,
-      properties: Array.isArray(propertyIds) ? propertyIds.length : 0,
-      rating: 0,
-      since: "Just now",
-    };
-    db.landlord.selfAgent = self;
-    if (Array.isArray(propertyIds) && propertyIds.length > 0) {
+    const ids = Array.isArray(propertyIds) ? propertyIds : [];
+
+    let self = db.landlord.selfAgent;
+    if (!self) {
+      self = {
+        id: "self-agent",
+        name,
+        phone,
+        email,
+        photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+        verified: true,
+        properties: 0,
+        rating: 0,
+        since: "Just now",
+      };
+      db.landlord.selfAgent = self;
+    } else if (name) {
+      self.name = name;
+      self.phone = phone;
+      self.email = email;
+    }
+
+    if (ids.length > 0) {
       db.landlord.properties = db.landlord.properties.map((p) =>
-        propertyIds.includes(p.id) ? { ...p, agent: self.name, agentPhoto: self.photo } : p
+        ids.includes(p.id)
+          ? {
+              ...p,
+              agent: self.name,
+              agentPhoto: self.photo,
+              prevAgent: p.agent || "",
+              prevAgentPhoto: p.agentPhoto || "",
+            }
+          : p
       );
     }
+    self.properties = db.landlord.properties.filter((p) => p.agent === self.name).length;
+
     db.landlord.activities.unshift({
       id: uid("act-"),
-      text: propertyIds.length
-        ? `You are now the agent for ${propertyIds.length} propert${propertyIds.length === 1 ? "y" : "ies"}`
+      text: ids.length
+        ? `You are now the agent for ${ids.length} propert${ids.length === 1 ? "y" : "ies"}`
         : "You are now managing your properties as your own agent",
       time: "Just now",
     });

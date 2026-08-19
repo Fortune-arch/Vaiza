@@ -324,6 +324,41 @@ export const LandlordProvider = ({ children }) => {
     };
   };
 
+  const attachSelfToProperty = (id) => {
+    setData((prev) => {
+      const self = prev.selfAgent;
+      if (!self) return prev;
+      const target = prev.properties.find((p) => p.id === id);
+      return {
+        ...prev,
+        properties: prev.properties.map((p) =>
+          p.id === id
+            ? {
+                ...p,
+                agent: self.name,
+                agentPhoto: self.photo,
+                prevAgent: p.agent || "",
+                prevAgentPhoto: p.agentPhoto || "",
+              }
+            : p
+        ),
+        selfAgent: { ...self, properties: (self.properties || 0) + 1 },
+        activities: [
+          {
+            id: `act-${Date.now()}`,
+            text: target ? `You are now managing "${target.title}" as your own agent` : "You attached yourself to a property",
+            time: "Just now",
+          },
+          ...prev.activities,
+        ],
+      };
+    });
+    api("/landlord/self-agent", {
+      method: "POST",
+      body: { name: "", phone: "", email: "", propertyIds: [id] },
+    }).catch(() => {});
+  };
+
   const stopManagingProperty = (id, mode = "leave-empty") => {
     setData((prev) => {
       const target = prev.properties.find((p) => p.id === id);
@@ -380,7 +415,7 @@ export const LandlordProvider = ({ children }) => {
   };
 
   return (
-    <LandlordContext.Provider value={{ ...data, updateProfile, addProperty, updateProperty, removeProperty, inviteAgent, becomeSelfAgent, stopManagingProperty, stopSelfAgent }}>
+    <LandlordContext.Provider value={{ ...data, updateProfile, addProperty, updateProperty, removeProperty, inviteAgent, becomeSelfAgent, attachSelfToProperty, stopManagingProperty, stopSelfAgent }}>
       {children}
     </LandlordContext.Provider>
   );

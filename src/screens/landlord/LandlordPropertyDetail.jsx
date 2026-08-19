@@ -13,11 +13,12 @@ const DetailItem = ({ label, value }) => (
 
 const LandlordPropertyDetail = () => {
   const { id } = useParams();
-  const { properties, selfAgent, updateProperty, removeProperty, stopManagingProperty } = useLandlord();
+  const { properties, selfAgent, updateProperty, removeProperty, stopManagingProperty, attachSelfToProperty } = useLandlord();
   const navigate = useNavigate();
   const [activePhoto, setActivePhoto] = useState(0);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [confirmingStop, setConfirmingStop] = useState(false);
+  const [confirmingAttach, setConfirmingAttach] = useState(false);
 
   const property = properties.find((p) => p.id === id);
 
@@ -172,51 +173,38 @@ const LandlordPropertyDetail = () => {
         <div className="bg-white rounded-2xl p-6 ring-1 ring-border/60">
           <h2 className="font-display font-bold text-lg text-ink">Managing Agent</h2>
           {property.agent ? (
-            <>
-              <div className="mt-4 flex items-center gap-3">
-                <img
-                  src={property.agentPhoto}
-                  alt={property.agent}
-                  className="w-12 h-12 rounded-full object-cover ring-2 ring-border"
-                />
-                <div>
-                  <p className="font-semibold text-ink flex items-center gap-1.5">
-                    {property.agent}
-                    {isSelfManaged && (
-                      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold text-primary bg-primary/10 ring-1 ring-primary/20">
-                        You
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-success font-medium mt-0.5 flex items-center gap-1">
-                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Verified
-                  </p>
-                </div>
+            <div className="mt-4 flex items-center gap-3">
+              <img
+                src={property.agentPhoto}
+                alt={property.agent}
+                className="w-12 h-12 rounded-full object-cover ring-2 ring-border"
+              />
+              <div>
+                <p className="font-semibold text-ink flex items-center gap-1.5">
+                  {property.agent}
+                  {isSelfManaged && (
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold text-primary bg-primary/10 ring-1 ring-primary/20">
+                      You
+                    </span>
+                  )}
+                </p>
+                <p className="text-xs text-success font-medium mt-0.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Verified
+                </p>
               </div>
-              {isSelfManaged && (
-                <button
-                  onClick={() => setConfirmingStop(true)}
-                  className="mt-4 w-full rounded-xl ring-1 ring-error/30 text-error text-sm font-semibold py-2.5 hover:bg-error/5 transition-colors"
-                >
-                  Stop managing this property
-                </button>
-              )}
-            </>
+            </div>
           ) : (
             <p className="mt-3 text-sm text-muted">
               No agent assigned yet.{" "}
               {selfAgent ? (
-                <>
-                  <span className="font-semibold text-ink">You</span> manage inspections while
-                  you&apos;re your own agent — agent invites are disabled.
-                </>
+                <span className="font-semibold text-ink">You</span>
               ) : (
                 <>
                   <Link to="/landlord/agents" className="font-semibold text-primary hover:underline">
@@ -227,8 +215,61 @@ const LandlordPropertyDetail = () => {
               )}
             </p>
           )}
+
+          {isSelfManaged ? (
+            <button
+              onClick={() => setConfirmingStop(true)}
+              className="mt-4 w-full rounded-xl ring-1 ring-error/30 text-error text-sm font-semibold py-2.5 hover:bg-error/5 transition-colors"
+            >
+              Stop managing this property
+            </button>
+          ) : selfAgent ? (
+            <button
+              onClick={() => (property.agent ? setConfirmingAttach(true) : attachSelfToProperty(property.id))}
+              className="mt-4 w-full btn-primary py-2.5 text-sm"
+            >
+              Manage this property as your own agent
+            </button>
+          ) : (
+            <Link
+              to={`/landlord/agents/self-agent?attach=${property.id}&next=${encodeURIComponent(`/landlord/properties/${property.id}`)}`}
+              className="mt-4 w-full inline-flex items-center justify-center rounded-xl ring-1 ring-primary/40 text-primary text-sm font-semibold py-2.5 hover:bg-primary/5 transition-colors"
+            >
+              Become your own agent for this property
+            </Link>
+          )}
         </div>
       </div>
+
+      {confirmingAttach && (
+        <div className="modal-overlay" onClick={() => setConfirmingAttach(false)}>
+          <div className="modal-content text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="w-14 h-14 mx-auto rounded-full bg-warning/10 flex items-center justify-center">
+              <svg className="w-7 h-7 text-warning" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h3 className="mt-4 font-display font-bold text-xl text-ink">Detach {property.agent}?</h3>
+            <p className="mt-2 text-sm text-muted">
+              This property is currently managed by{" "}
+              <span className="font-semibold text-ink">{property.agent}</span>. Manage it yourself
+              instead? They&apos;ll be detached from this property.
+            </p>
+            <button
+              onClick={() => {
+                attachSelfToProperty(property.id);
+                setConfirmingAttach(false);
+              }}
+              className="mt-6 w-full btn-primary py-3 text-sm"
+            >
+              Yes, manage it myself
+            </button>
+            <button onClick={() => setConfirmingAttach(false)} className="mt-2 w-full btn-secondary py-3 text-sm">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {confirmingStop && (
         <StopManagingDialog

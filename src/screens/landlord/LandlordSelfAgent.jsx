@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useLandlord } from "../../contexts/LandlordContext";
 import StopManagingDialog from "../../components/landlord/StopManagingDialog";
 
 const LandlordSelfAgent = () => {
   const { profile, properties, selfAgent, becomeSelfAgent, stopSelfAgent } = useLandlord();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const attachParam = searchParams.get("attach");
+  const nextParam = searchParams.get("next");
   const [form, setForm] = useState({
     name: profile?.name || "",
     phone: profile?.phone || "",
@@ -13,7 +16,10 @@ const LandlordSelfAgent = () => {
   });
   const [errors, setErrors] = useState({});
   const [phase, setPhase] = useState("form"); // form | confirm | attach | detach | saving | done
-  const [selected, setSelected] = useState(new Set());
+  const [selected, setSelected] = useState(() => {
+    const preset = attachParam && properties.some((p) => p.id === attachParam) ? new Set([attachParam]) : new Set();
+    return preset;
+  });
   const [conflicts, setConflicts] = useState({}); // propertyId -> "detach" | "keep"
   const [stopping, setStopping] = useState(false);
   const [showStopDialog, setShowStopDialog] = useState(false);
@@ -167,8 +173,11 @@ const LandlordSelfAgent = () => {
               You can manage your listings, inspections and appointments yourself — no extra
               verification needed. Agent invites are now disabled.
             </p>
-            <button onClick={() => navigate("/landlord/agents")} className="mt-7 btn-primary w-full py-3.5 text-sm">
-              Go to Agents
+            <button
+              onClick={() => navigate(nextParam ? decodeURIComponent(nextParam) : "/landlord/agents")}
+              className="mt-7 btn-primary w-full py-3.5 text-sm"
+            >
+              {nextParam ? "Back to property" : "Go to Agents"}
             </button>
           </div>
         )}
