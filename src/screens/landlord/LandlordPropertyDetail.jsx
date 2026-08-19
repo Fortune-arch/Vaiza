@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useLandlord } from "../../contexts/LandlordContext";
 import { StatusChip } from "../../components/landlord/StatusChip";
+import StopManagingDialog from "../../components/landlord/StopManagingDialog";
 
 const DetailItem = ({ label, value }) => (
   <div>
@@ -12,10 +13,11 @@ const DetailItem = ({ label, value }) => (
 
 const LandlordPropertyDetail = () => {
   const { id } = useParams();
-  const { properties, updateProperty, removeProperty } = useLandlord();
+  const { properties, selfAgent, updateProperty, removeProperty, stopManagingProperty } = useLandlord();
   const navigate = useNavigate();
   const [activePhoto, setActivePhoto] = useState(0);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [confirmingStop, setConfirmingStop] = useState(false);
 
   const property = properties.find((p) => p.id === id);
 
@@ -25,6 +27,7 @@ const LandlordPropertyDetail = () => {
 
   const photos = property.photos?.length ? property.photos : [property.image];
   const isListed = property.status === "listed";
+  const isSelfManaged = !!selfAgent && property.agent === selfAgent.name;
 
   const toggleStatus = () => {
     updateProperty(property.id, { status: isListed ? "unlisted" : "listed" });
@@ -169,37 +172,76 @@ const LandlordPropertyDetail = () => {
         <div className="bg-white rounded-2xl p-6 ring-1 ring-border/60">
           <h2 className="font-display font-bold text-lg text-ink">Managing Agent</h2>
           {property.agent ? (
-            <div className="mt-4 flex items-center gap-3">
-              <img
-                src={property.agentPhoto}
-                alt={property.agent}
-                className="w-12 h-12 rounded-full object-cover ring-2 ring-border"
-              />
-              <div>
-                <p className="font-semibold text-ink">{property.agent}</p>
-                <p className="text-xs text-success font-medium mt-0.5 flex items-center gap-1">
-                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Verified
-                </p>
+            <>
+              <div className="mt-4 flex items-center gap-3">
+                <img
+                  src={property.agentPhoto}
+                  alt={property.agent}
+                  className="w-12 h-12 rounded-full object-cover ring-2 ring-border"
+                />
+                <div>
+                  <p className="font-semibold text-ink flex items-center gap-1.5">
+                    {property.agent}
+                    {isSelfManaged && (
+                      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold text-primary bg-primary/10 ring-1 ring-primary/20">
+                        You
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs text-success font-medium mt-0.5 flex items-center gap-1">
+                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Verified
+                  </p>
+                </div>
               </div>
-            </div>
+              {isSelfManaged && (
+                <button
+                  onClick={() => setConfirmingStop(true)}
+                  className="mt-4 w-full rounded-xl ring-1 ring-error/30 text-error text-sm font-semibold py-2.5 hover:bg-error/5 transition-colors"
+                >
+                  Stop managing this property
+                </button>
+              )}
+            </>
           ) : (
             <p className="mt-3 text-sm text-muted">
               No agent assigned yet.{" "}
-              <Link to="/landlord/agents" className="font-semibold text-primary hover:underline">
-                Invite an agent
-              </Link>{" "}
-              to manage this property.
+              {selfAgent ? (
+                <>
+                  <span className="font-semibold text-ink">You</span> manage inspections while
+                  you&apos;re your own agent — agent invites are disabled.
+                </>
+              ) : (
+                <>
+                  <Link to="/landlord/agents" className="font-semibold text-primary hover:underline">
+                    Invite an agent
+                  </Link>{" "}
+                  to manage this property.
+                </>
+              )}
             </p>
           )}
         </div>
       </div>
+
+      {confirmingStop && (
+        <StopManagingDialog
+          title="Stop managing this property?"
+          message="What should happen to this property?"
+          managed={[property]}
+          onConfirm={(mode) => {
+            stopManagingProperty(property.id, mode);
+            setConfirmingStop(false);
+          }}
+          onCancel={() => setConfirmingStop(false)}
+        />
+      )}
     </div>
   );
 };

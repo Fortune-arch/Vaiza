@@ -53,6 +53,8 @@ The Vite dev server proxies `/api` requests to the API server.
 | PATCH  | `/api/landlord/properties/:id`  | Update a property                   |
 | DELETE | `/api/landlord/properties/:id`  | Remove a property                   |
 | POST   | `/api/landlord/agents/invite`   | Invite an agent                     |
+| POST   | `/api/landlord/self-agent`      | Become your own agent (attach to `propertyIds`) |
+| DELETE | `/api/landlord/self-agent`      | Stop being your own agent (`mode`: `restore` \| `leave-empty`) |
 | GET    | `/api/offers`                   | Landlord offers to agents           |
 | GET    | `/api/offers/:id`               | Single offer                        |
 

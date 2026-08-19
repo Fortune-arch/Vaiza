@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLandlord } from "../../contexts/LandlordContext";
 import { StatusChip } from "../../components/landlord/StatusChip";
+import StopManagingDialog from "../../components/landlord/StopManagingDialog";
 
 const FILTERS = [
   { key: "all", label: "All" },
@@ -10,9 +11,10 @@ const FILTERS = [
 ];
 
 const LandlordProperties = () => {
-  const { properties } = useLandlord();
+  const { properties, selfAgent, stopManagingProperty } = useLandlord();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [stopTarget, setStopTarget] = useState(null);
 
   const counts = useMemo(
     () => ({
@@ -124,48 +126,88 @@ const LandlordProperties = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map((p) => (
-            <Link
-              key={p.id}
-              to={`/landlord/properties/${p.id}`}
-              className="group bg-white rounded-2xl ring-1 ring-border/60 overflow-hidden hover:ring-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all"
-            >
-              <div className="relative h-44 overflow-hidden">
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute top-3 right-3">
-                  <StatusChip status={p.status} />
-                </div>
-              </div>
-              <div className="p-5">
-                <h3 className="font-semibold text-ink leading-snug">{p.title}</h3>
-                <p className="text-xs text-muted mt-1 flex items-center gap-1">
-                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"
+          {filtered.map((p) => {
+            const isSelfManaged = !!selfAgent && p.agent === selfAgent.name;
+            return (
+              <div
+                key={p.id}
+                className="group bg-white rounded-2xl ring-1 ring-border/60 overflow-hidden hover:ring-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all"
+              >
+                <Link to={`/landlord/properties/${p.id}`} className="block">
+                  <div className="relative h-44 overflow-hidden">
+                    <img
+                      src={p.image}
+                      alt={p.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                  </svg>
-                  {p.location}
-                </p>
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] text-muted/70 font-medium">Rent</p>
-                    <p className="text-sm font-bold text-primary">{p.rent}</p>
+                    <div className="absolute top-3 right-3">
+                      <StatusChip status={p.status} />
+                    </div>
                   </div>
-                  <div className="text-right min-w-0">
-                    <p className="text-[11px] text-muted/70 font-medium">Agent</p>
-                    <p className="text-xs text-ink font-medium truncate">{p.agent || "Not assigned"}</p>
+                  <div className="p-5">
+                    <h3 className="font-semibold text-ink leading-snug">{p.title}</h3>
+                    <p className="text-xs text-muted mt-1 flex items-center gap-1">
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                      </svg>
+                      {p.location}
+                    </p>
                   </div>
+                </Link>
+                <div className="px-5 pb-5">
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] text-muted/70 font-medium">Rent</p>
+                      <p className="text-sm font-bold text-primary">{p.rent}</p>
+                    </div>
+                    <div className="text-right min-w-0">
+                      <p className="text-[11px] text-muted/70 font-medium">Agent</p>
+                      <p className="text-xs text-ink font-medium truncate">
+                        {p.agent ? (
+                          <span className="inline-flex items-center gap-1">
+                            {p.agent}
+                            {isSelfManaged && (
+                              <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold text-primary bg-primary/10 ring-1 ring-primary/20">
+                                You
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          "Not assigned"
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  {isSelfManaged && (
+                    <button
+                      onClick={() => setStopTarget(p)}
+                      className="mt-3 w-full rounded-xl ring-1 ring-error/30 text-error text-xs font-semibold py-2.5 hover:bg-error/5 transition-colors"
+                    >
+                      Stop managing
+                    </button>
+                  )}
                 </div>
               </div>
-            </Link>
-          ))}
+            );
+          })}
         </div>
+      )}
+
+      {stopTarget && (
+        <StopManagingDialog
+          title="Stop managing this property?"
+          message="What should happen to this property?"
+          managed={[stopTarget]}
+          onConfirm={(mode) => {
+            stopManagingProperty(stopTarget.id, mode);
+            setStopTarget(null);
+          }}
+          onCancel={() => setStopTarget(null)}
+        />
       )}
     </div>
   );

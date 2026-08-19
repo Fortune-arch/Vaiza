@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLandlord } from "../../contexts/LandlordContext";
+import StopManagingDialog from "../../components/landlord/StopManagingDialog";
 
 const LandlordSelfAgent = () => {
   const { profile, properties, selfAgent, becomeSelfAgent, stopSelfAgent } = useLandlord();
@@ -15,6 +16,7 @@ const LandlordSelfAgent = () => {
   const [selected, setSelected] = useState(new Set());
   const [conflicts, setConflicts] = useState({}); // propertyId -> "detach" | "keep"
   const [stopping, setStopping] = useState(false);
+  const [showStopDialog, setShowStopDialog] = useState(false);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -71,10 +73,10 @@ const LandlordSelfAgent = () => {
     finalize(finalIds);
   };
 
-  const handleStop = () => {
+  const handleStop = (mode) => {
     setStopping(true);
     setTimeout(() => {
-      stopSelfAgent();
+      stopSelfAgent(mode);
       navigate("/landlord/agents");
     }, 600);
   };
@@ -128,7 +130,7 @@ const LandlordSelfAgent = () => {
               Go to Agents
             </Link>
             <button
-              onClick={handleStop}
+              onClick={() => setShowStopDialog(true)}
               disabled={stopping}
               className="rounded-xl ring-1 ring-border text-error font-semibold text-sm py-3 px-6 hover:bg-error/5 transition-colors disabled:opacity-70"
             >
@@ -136,6 +138,16 @@ const LandlordSelfAgent = () => {
             </button>
           </div>
         </div>
+
+        {showStopDialog && (
+          <StopManagingDialog
+            title="Stop being your own agent?"
+            message="What should happen to the properties you're currently managing?"
+            managed={properties.filter((p) => p.agent === selfAgent.name)}
+            onConfirm={handleStop}
+            onCancel={() => setShowStopDialog(false)}
+          />
+        )}
       </div>
     );
   }

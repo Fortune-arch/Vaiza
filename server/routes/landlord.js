@@ -45,7 +45,18 @@ router.patch("/properties/:id", async (req, res, next) => {
     const db = await getDb();
     const idx = db.landlord.properties.findIndex((p) => p.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Property not found" });
-    db.landlord.properties[idx] = { ...db.landlord.properties[idx], ...(req.body || {}) };
+    const prev = db.landlord.properties[idx];
+    db.landlord.properties[idx] = { ...prev, ...(req.body || {}) };
+    if (
+      db.landlord.selfAgent &&
+      prev.agent === db.landlord.selfAgent.name &&
+      db.landlord.properties[idx].agent !== prev.agent
+    ) {
+      db.landlord.selfAgent.properties = Math.max(
+        0,
+        (db.landlord.selfAgent.properties || 1) - 1
+      );
+    }
     await save();
     res.json({ property: db.landlord.properties[idx] });
   } catch (err) {
@@ -107,10 +118,34 @@ router.post("/self-agent", async (req, res, next) => {
 router.delete("/self-agent", async (req, res, next) => {
   try {
     const db = await getDb();
+    const mode = req.body?.mode === "restore" ? "restore" : "leave-empty";
+    const self = db.landlord.selfAgent;
+    if (self) {
+      db.landlord.properties = db.landlord.properties.map((p) => {
+        if (p.agent !== self.name) return p;
+        if (mode === "restore" && p.prevAgent) {
+          return {
+            ...p,
+            agent: p.prevAgent,
+            agentPhoto: p.prevAgentPhoto,
+            prevAgent: "",
+            prevAgentPhoto: "",
+          };
+        }
+        return {
+          ...p,
+          agent: "",
+          agentPhoto: "",
+          prevAgent: "",
+          prevAgentPhoto: "",
+          status: p.status === "listed" ? "unlisted" : p.status,
+        };
+      });
+    }
     db.landlord.selfAgent = null;
     db.landlord.activities.unshift({
       id: uid("act-"),
-      text: "You stopped managing properties as your own agent",
+      text: "You stopped being your own agent",
       time: "Just now",
     });
     await save();

@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLandlord } from "../../contexts/LandlordContext";
+import StopManagingDialog from "../../components/landlord/StopManagingDialog";
 
 const LandlordAgents = () => {
-  const { agents, selfAgent, inviteAgent, stopSelfAgent } = useLandlord();
+  const { agents, properties, selfAgent, inviteAgent, stopSelfAgent } = useLandlord();
   const navigate = useNavigate();
   const [inviting, setInviting] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
   const [errors, setErrors] = useState({});
   const [lastCode, setLastCode] = useState(null);
   const [stopping, setStopping] = useState(false);
+  const [showStopDialog, setShowStopDialog] = useState(false);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -29,11 +31,12 @@ const LandlordAgents = () => {
     setTimeout(() => setLastCode(null), 6000);
   };
 
-  const handleStopSelf = () => {
+  const handleStopSelf = (mode) => {
     setStopping(true);
     setTimeout(() => {
-      stopSelfAgent();
+      stopSelfAgent(mode);
       setStopping(false);
+      setShowStopDialog(false);
     }, 600);
   };
 
@@ -217,7 +220,7 @@ const LandlordAgents = () => {
               Manage agent profile
             </button>
             <button
-              onClick={handleStopSelf}
+              onClick={() => setShowStopDialog(true)}
               disabled={stopping}
               className="rounded-xl ring-1 ring-border text-error font-semibold text-sm px-4 py-2.5 hover:bg-error/5 transition-colors disabled:opacity-70"
             >
@@ -305,6 +308,16 @@ const LandlordAgents = () => {
             </div>
           ))}
         </div>
+      )}
+
+      {showStopDialog && (
+        <StopManagingDialog
+          title="Stop being your own agent?"
+          message="What should happen to the properties you're currently managing?"
+          managed={properties.filter((p) => p.agent === selfAgent.name)}
+          onConfirm={handleStopSelf}
+          onCancel={() => setShowStopDialog(false)}
+        />
       )}
     </div>
   );

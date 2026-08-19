@@ -286,7 +286,15 @@ export const LandlordProvider = ({ children }) => {
       ...prev,
       selfAgent: self,
       properties: prev.properties.map((p) =>
-        propertyIds.includes(p.id) ? { ...p, agent: self.name, agentPhoto: self.photo } : p
+        propertyIds.includes(p.id)
+          ? {
+              ...p,
+              agent: self.name,
+              agentPhoto: self.photo,
+              prevAgent: p.agent || "",
+              prevAgentPhoto: p.agentPhoto || "",
+            }
+          : p
       ),
       activities: [
         {
@@ -302,20 +310,77 @@ export const LandlordProvider = ({ children }) => {
     api("/landlord/self-agent", { method: "POST", body: { ...details, propertyIds } }).catch(() => {});
   };
 
-  const stopSelfAgent = () => {
-    setData((prev) => ({
-      ...prev,
-      selfAgent: null,
-      activities: [
-        { id: `act-${Date.now()}`, text: "You stopped managing properties as your own agent", time: "Just now" },
-        ...prev.activities,
-      ],
-    }));
-    api("/landlord/self-agent", { method: "DELETE" }).catch(() => {});
+  const releaseProperty = (p, mode) => {
+    if (mode === "restore" && p.prevAgent) {
+      return { ...p, agent: p.prevAgent, agentPhoto: p.prevAgentPhoto, prevAgent: "", prevAgentPhoto: "" };
+    }
+    return {
+      ...p,
+      agent: "",
+      agentPhoto: "",
+      prevAgent: "",
+      prevAgentPhoto: "",
+      status: p.status === "listed" ? "unlisted" : p.status,
+    };
+  };
+
+  const stopManagingProperty = (id, mode = "leave-empty") => {
+    setData((prev) => {
+      const target = prev.properties.find((p) => p.id === id);
+      const wasSelfManaged = target && prev.selfAgent && target.agent === prev.selfAgent.name;
+      return {
+        ...prev,
+        properties: prev.properties.map((p) => (p.id === id ? releaseProperty(p, mode) : p)),
+        selfAgent: wasSelfManaged && prev.selfAgent
+          ? { ...prev.selfAgent, properties: Math.max(0, (prev.selfAgent.properties || 1) - 1) }
+          : prev.selfAgent,
+        activities: [
+          {
+            id: `act-${Date.now()}`,
+            text: target
+              ? mode === "restore" && target.prevAgent
+                ? `"${target.title}" returned to ${target.prevAgent}`
+                : `You stopped managing "${target.title}" — it was delisted`
+              : "A property was released from your management",
+            time: "Just now",
+          },
+          ...prev.activities,
+        ],
+      };
+    });
+    const current = data.properties.find((p) => p.id === id);
+    api(`/landlord/properties/${id}`, {
+      method: "PATCH",
+      body: current ? releaseProperty(current, mode) : { agent: "", agentPhoto: "" },
+    }).catch(() => {});
+  };
+
+  const stopSelfAgent = (mode = "leave-empty") => {
+    setData((prev) => {
+      const restored = mode === "restore" ? prev.properties.filter((p) => p.agent === prev.selfAgent?.name && p.prevAgent).length : 0;
+      return {
+        ...prev,
+        selfAgent: null,
+        properties: prev.properties.map((p) =>
+          prev.selfAgent && p.agent === prev.selfAgent.name ? releaseProperty(p, mode) : p
+        ),
+        activities: [
+          {
+            id: `act-${Date.now()}`,
+            text: restored
+              ? `You stopped being your own agent — ${restored} propert${restored === 1 ? "y" : "ies"} returned to their previous agent${restored === 1 ? "" : "s"}`
+              : "You stopped being your own agent",
+            time: "Just now",
+          },
+          ...prev.activities,
+        ],
+      };
+    });
+    api("/landlord/self-agent", { method: "DELETE", body: { mode } }).catch(() => {});
   };
 
   return (
-    <LandlordContext.Provider value={{ ...data, updateProfile, addProperty, updateProperty, removeProperty, inviteAgent, becomeSelfAgent, stopSelfAgent }}>
+    <LandlordContext.Provider value={{ ...data, updateProfile, addProperty, updateProperty, removeProperty, inviteAgent, becomeSelfAgent, stopManagingProperty, stopSelfAgent }}>
       {children}
     </LandlordContext.Provider>
   );
