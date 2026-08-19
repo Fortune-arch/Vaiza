@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link, useSearchParams, Navigate } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 const ROLES = [
@@ -20,18 +20,10 @@ const SignupLogin = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  if (roleParam === "landlord") {
-    return <Navigate to="/signup/landlord" replace />;
-  }
-
   const isSignup = mode === "signup";
   const isRequestFlow = !!next && next.startsWith("/tenant/request-inspection");
 
   const chooseRole = (value) => {
-    if (isSignup && value === "landlord") {
-      navigate("/signup/landlord");
-      return;
-    }
     setRole(value);
   };
 
@@ -86,6 +78,45 @@ const SignupLogin = () => {
     setMethod(m);
     setForm((f) => ({ ...f, contact: "" }));
     setError("");
+  };
+
+  const DEMO_ACCOUNTS = [
+    {
+      role: "tenant",
+      label: "Demo Tenant",
+      name: "Demo Tenant",
+      phone: "08000000001",
+      nin_verified: true,
+      target: "/",
+    },
+    {
+      role: "agent",
+      label: "Demo Agent",
+      name: "Demo Agent",
+      phone: "08000000002",
+      nin_verified: true,
+      target: "/agent",
+    },
+    {
+      role: "landlord",
+      label: "Demo Landlord",
+      name: "Demo Landlord",
+      phone: "08000000003",
+      landlordVerified: true,
+      target: "/landlord/dashboard",
+    },
+  ];
+
+  const demoLogin = (demo) => {
+    login({
+      role: demo.role,
+      name: demo.name,
+      phone: demo.phone,
+      method: "phone",
+      nin_verified: demo.nin_verified,
+      landlordVerified: demo.landlordVerified,
+    });
+    navigate(demo.target);
   };
 
   return (
@@ -243,19 +274,34 @@ const SignupLogin = () => {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-muted">
-            {isSignup ? "Already have an account? " : "Don't have an account? "}
-            <button
-              onClick={() => {
-                setMode(isSignup ? "login" : "signup");
-                setError("");
-              }}
-              className="font-semibold text-primary hover:underline"
-            >
-              {isSignup ? "Sign in" : "Sign up"}
-            </button>
-          </p>
+<p className="mt-5 text-center text-sm text-muted">
+          {isSignup ? "Already have an account? " : "Don't have an account? "}
+          <button
+            onClick={() => {
+              setMode(isSignup ? "login" : "signup");
+              setError("");
+            }}
+            className="font-semibold text-primary hover:underline"
+          >
+            {isSignup ? "Sign in" : "Sign up"}
+          </button>
+        </p>
+
+        <div className="mt-6 pt-6 border-t border-border">
+          <p className="text-xs text-muted/70 text-center">Or explore instantly with a demo account</p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {DEMO_ACCOUNTS.map((d) => (
+              <button
+                key={d.role}
+                onClick={() => demoLogin(d)}
+                className="rounded-xl ring-1 ring-border px-2 py-2.5 text-center text-xs font-semibold text-ink hover:bg-background hover:ring-primary/40 transition-colors"
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
 
         <p className="mt-5 text-center text-xs text-muted/70">
           This is a prototype — no real authentication is used.

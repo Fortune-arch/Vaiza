@@ -289,6 +289,7 @@ const seedLandlord = () => ({
       rating: 4.9,
     },
   ],
+  selfAgent: null,
   activities: [
     { id: "act-1", text: "Modern 2 Bedroom Flat is now listed for rent", time: "10 mins ago" },
     { id: "act-2", text: "Daniel Okoro updated a property listing", time: "2 hours ago" },

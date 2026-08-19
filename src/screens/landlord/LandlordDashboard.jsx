@@ -63,7 +63,7 @@ const Donut = ({ pct, color }) => {
 };
 
 const LandlordDashboard = () => {
-  const { profile, properties, agents, activities, attention } = useLandlord();
+  const { profile, properties, agents, activities, attention, selfAgent } = useLandlord();
   const navigate = useNavigate();
 
   if (properties.length === 0) {
@@ -124,6 +124,44 @@ const LandlordDashboard = () => {
         <StatCard icon={statIcons.listed} label="Listed for Rent" value={listed} note={`${listed} open to inspection requests`} />
       </div>
 
+      {/* Self-agent banner */}
+      {selfAgent ? (
+        <div className="rounded-2xl bg-success/10 ring-1 ring-success/20 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <svg className="w-6 h-6 text-success shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-ink">You&apos;re managing as your own agent</p>
+            <p className="text-xs text-muted mt-0.5">
+              Agent invites are disabled while you&apos;re the active agent.
+            </p>
+          </div>
+          <Link to="/landlord/agents/self-agent" className="text-sm font-semibold text-success hover:underline shrink-0">
+            Manage agent profile
+          </Link>
+        </div>
+      ) : (
+        <div className="relative overflow-hidden rounded-2xl bg-primary/10 ring-1 ring-primary/20 px-5 py-5 sm:px-7 sm:py-6">
+          <div className="absolute inset-y-0 left-0 w-1.5 bg-primary" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <div className="w-12 h-12 rounded-2xl bg-white ring-1 ring-primary/20 flex items-center justify-center shrink-0">
+              <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display font-bold text-lg text-ink">Don&apos;t need agents?</h2>
+              <p className="mt-0.5 text-sm text-muted">
+                Manage your properties yourself as an agent — no extra verification needed.
+              </p>
+            </div>
+            <Link to="/landlord/agents/self-agent" className="btn-primary py-3 px-6 text-sm shrink-0 w-fit">
+              Manage property
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Listing breakdown + Agents */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-2xl p-6 ring-1 ring-border/60">
@@ -162,7 +200,23 @@ const LandlordDashboard = () => {
             </Link>
           </div>
           <div className="mt-4 space-y-3">
-            {agents.length === 0 ? (
+            {selfAgent && (
+              <div className="flex items-center gap-4 rounded-2xl ring-1 ring-primary/25 bg-primary/5 p-4">
+                <img src={selfAgent.photo} alt={selfAgent.name} className="w-12 h-12 rounded-full object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink text-sm flex items-center gap-1.5">
+                    {selfAgent.name}
+                    <span className="inline-flex items-center text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
+                      You
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted mt-0.5">
+                    You manage this as your own agent · Verified Agent
+                  </p>
+                </div>
+              </div>
+            )}
+            {agents.length === 0 && !selfAgent ? (
               <p className="text-sm text-muted">No agents yet. Invite your first agent to get started.</p>
             ) : (
               agents.map((ag) => (

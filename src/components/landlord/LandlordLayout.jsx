@@ -43,6 +43,7 @@ const PAGES = {
   "/landlord/dashboard": "Dashboard",
   "/landlord/properties": "Properties",
   "/landlord/agents": "Agents",
+  "/landlord/agents/self-agent": "Your Agent Profile",
   "/landlord/profile": "Profile",
   "/landlord/settings": "Settings",
 };
@@ -82,7 +83,8 @@ const LandlordLayout = () => {
   }
 
   const pageTitle =
-    PAGES[pathname] || (pathname.startsWith("/landlord/properties/") ? "Property Details" : "Dashboard");
+    PAGES[pathname] ||
+    (pathname.startsWith("/landlord/agents") ? "Agents" : pathname.startsWith("/landlord/properties/") ? "Property Details" : "Dashboard");
   const name = profile?.name || user.name || "Landlord";
 
   const handleSearch = (e) => {

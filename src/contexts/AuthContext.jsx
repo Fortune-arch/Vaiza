@@ -38,7 +38,16 @@ export const AuthProvider = ({ children }) => {
       });
   }, []);
 
-  const login = ({ role, name = "", phone = "", email = "", method = "phone", businessName = "" }) => {
+  const login = ({
+    role,
+    name = "",
+    phone = "",
+    email = "",
+    method = "phone",
+    businessName = "",
+    nin_verified = false,
+    landlordVerified = false,
+  }) => {
     const displayName =
       name ||
       (phone
@@ -55,8 +64,8 @@ export const AuthProvider = ({ children }) => {
       email,
       method,
       businessName,
-      nin_verified: false,
-      landlordVerified: false,
+      nin_verified,
+      landlordVerified,
     };
     setUser(u);
     api("/auth/login", { method: "POST", body: u })

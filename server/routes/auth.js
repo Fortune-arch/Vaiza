@@ -14,8 +14,16 @@ const displayNameFor = (role, { name, phone, email }) => {
 
 router.post("/login", async (req, res, next) => {
   try {
-    const { role, name = "", phone = "", email = "", method = "phone", businessName = "" } =
-      req.body || {};
+    const {
+      role,
+      name = "",
+      phone = "",
+      email = "",
+      method = "phone",
+      businessName = "",
+      nin_verified = false,
+      landlordVerified = false,
+    } = req.body || {};
     const key = method === "email" ? email.trim() : phone.trim();
     if (!key) return res.status(400).json({ error: "Contact required" });
 
@@ -34,8 +42,8 @@ router.post("/login", async (req, res, next) => {
         method,
         businessName,
         contactKey: key,
-        nin_verified: false,
-        landlordVerified: false,
+        nin_verified: Boolean(nin_verified),
+        landlordVerified: Boolean(landlordVerified),
       };
       db.users.push(user);
     } else {

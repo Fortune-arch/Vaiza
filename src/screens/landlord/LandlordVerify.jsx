@@ -12,7 +12,7 @@ const LandlordVerify = () => {
   const fileRef = useRef(null);
 
   if (!user || user.role !== "landlord") {
-    return <Navigate to="/signup/landlord" replace />;
+    return <Navigate to="/signup?role=landlord" replace />;
   }
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));

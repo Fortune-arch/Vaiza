@@ -151,6 +151,7 @@ const seed = () => ({
       rating: 4.9,
     },
   ],
+  selfAgent: null,
   activities: [
     { id: "act-1", text: "Modern 2 Bedroom Flat is now listed for rent", time: "10 mins ago" },
     { id: "act-2", text: "Daniel Okoro updated a property listing", time: "2 hours ago" },
@@ -177,6 +178,7 @@ const load = () => {
         status: p.status === "occupied" || p.status === "maintenance" ? "unlisted" : p.status,
       })),
       agents: Array.isArray(parsed.agents) ? parsed.agents : seed().agents,
+      selfAgent: parsed.selfAgent || null,
     };
   } catch {
     return seed();
@@ -266,8 +268,54 @@ export const LandlordProvider = ({ children }) => {
     api("/landlord/agents/invite", { method: "POST", body: { name, phone, email } }).catch(() => {});
   };
 
+  const becomeSelfAgent = (details, propertyIds = []) => {
+    const self = {
+      id: "self-agent",
+      name: details.name || "",
+      phone: details.phone || "",
+      email: details.email || "",
+      photo:
+        details.photo ||
+        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+      verified: true,
+      properties: propertyIds.length,
+      rating: 0,
+      since: "Just now",
+    };
+    setData((prev) => ({
+      ...prev,
+      selfAgent: self,
+      properties: prev.properties.map((p) =>
+        propertyIds.includes(p.id) ? { ...p, agent: self.name, agentPhoto: self.photo } : p
+      ),
+      activities: [
+        {
+          id: `act-${Date.now()}`,
+          text: propertyIds.length
+            ? `You are now the agent for ${propertyIds.length} propert${propertyIds.length === 1 ? "y" : "ies"}`
+            : "You are now managing your properties as your own agent",
+          time: "Just now",
+        },
+        ...prev.activities,
+      ],
+    }));
+    api("/landlord/self-agent", { method: "POST", body: { ...details, propertyIds } }).catch(() => {});
+  };
+
+  const stopSelfAgent = () => {
+    setData((prev) => ({
+      ...prev,
+      selfAgent: null,
+      activities: [
+        { id: `act-${Date.now()}`, text: "You stopped managing properties as your own agent", time: "Just now" },
+        ...prev.activities,
+      ],
+    }));
+    api("/landlord/self-agent", { method: "DELETE" }).catch(() => {});
+  };
+
   return (
-    <LandlordContext.Provider value={{ ...data, updateProfile, addProperty, updateProperty, removeProperty, inviteAgent }}>
+    <LandlordContext.Provider value={{ ...data, updateProfile, addProperty, updateProperty, removeProperty, inviteAgent, becomeSelfAgent, stopSelfAgent }}>
       {children}
     </LandlordContext.Provider>
   );

@@ -11,13 +11,13 @@ import SignupLogin from "./components/shared/SignupLogin";
 import HomeBrowse from "./screens/HomeBrowse";
 import ListingDetail from "./screens/ListingDetail";
 
-import LandlordSignup from "./screens/landlord/LandlordSignup";
-import LandlordVerify from "./screens/landlord/LandlordVerify";
 import LandlordDashboard from "./screens/landlord/LandlordDashboard";
+import LandlordVerify from "./screens/landlord/LandlordVerify";
 import LandlordProperties from "./screens/landlord/LandlordProperties";
 import AddProperty from "./screens/landlord/AddProperty";
 import LandlordPropertyDetail from "./screens/landlord/LandlordPropertyDetail";
 import LandlordAgents from "./screens/landlord/LandlordAgents";
+import LandlordSelfAgent from "./screens/landlord/LandlordSelfAgent";
 import LandlordProfile from "./screens/landlord/LandlordProfile";
 import LandlordSettings from "./screens/landlord/LandlordSettings";
 
@@ -82,7 +82,6 @@ const App = () => {
                 />
                 <Route path="/login" element={<SignupLogin />} />
                 <Route path="/signup" element={<SignupLogin />} />
-                <Route path="/signup/landlord" element={<LandlordSignup />} />
 
             <Route path="/tenant" element={<TenantLayout />}>
               <Route index element={<MyBookings />} />
@@ -133,6 +132,10 @@ const App = () => {
               <Route
                 path="agents"
                 element={<LandlordAgents />}
+              />
+              <Route
+                path="agents/self-agent"
+                element={<LandlordSelfAgent />}
               />
               <Route
                 path="profile"

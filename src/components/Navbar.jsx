@@ -109,7 +109,7 @@ const Navbar = () => {
             <>
               <Link to="/" className="hover:opacity-70 transition-opacity">Home</Link>
               <a href="#catalog" onClick={handleExplore} className="hover:opacity-70 transition-opacity">Explore</a>
-              <Link to="/signup/landlord" className="hover:opacity-70 transition-opacity">List your property</Link>
+              <Link to="/signup?role=landlord" className="hover:opacity-70 transition-opacity">List your property</Link>
             </>
           )}
         </div>
@@ -275,7 +275,7 @@ const Navbar = () => {
                   Explore
                 </a>
                 <Link
-                  to="/signup/landlord"
+                  to="/signup?role=landlord"
                   onClick={closeMenu}
                   className={`${drawerRow} text-ink hover:bg-background`}
                 >

@@ -69,9 +69,65 @@ router.delete("/properties/:id", async (req, res, next) => {
   }
 });
 
+router.post("/self-agent", async (req, res, next) => {
+  try {
+    const db = await getDb();
+    const { name = "", phone = "", email = "", propertyIds = [] } = req.body || {};
+    const self = {
+      id: "self-agent",
+      name,
+      phone,
+      email,
+      photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+      verified: true,
+      properties: Array.isArray(propertyIds) ? propertyIds.length : 0,
+      rating: 0,
+      since: "Just now",
+    };
+    db.landlord.selfAgent = self;
+    if (Array.isArray(propertyIds) && propertyIds.length > 0) {
+      db.landlord.properties = db.landlord.properties.map((p) =>
+        propertyIds.includes(p.id) ? { ...p, agent: self.name, agentPhoto: self.photo } : p
+      );
+    }
+    db.landlord.activities.unshift({
+      id: uid("act-"),
+      text: propertyIds.length
+        ? `You are now the agent for ${propertyIds.length} propert${propertyIds.length === 1 ? "y" : "ies"}`
+        : "You are now managing your properties as your own agent",
+      time: "Just now",
+    });
+    await save();
+    res.json({ selfAgent: self });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/self-agent", async (req, res, next) => {
+  try {
+    const db = await getDb();
+    db.landlord.selfAgent = null;
+    db.landlord.activities.unshift({
+      id: uid("act-"),
+      text: "You stopped managing properties as your own agent",
+      time: "Just now",
+    });
+    await save();
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post("/agents/invite", async (req, res, next) => {
   try {
     const db = await getDb();
+    if (db.landlord.selfAgent) {
+      return res.status(400).json({
+        error: "You're managing properties as your own agent — agent invites are disabled.",
+      });
+    }
     const { name = "", phone = "", email = "" } = req.body || {};
     const agent = {
       id: uid("ag-"),
